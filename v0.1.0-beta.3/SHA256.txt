@@ -7,3 +7,5 @@ e96744053b8f9efc243d33d26b0202df861c461a801a11c19c6a69a857154337  UniversalBacku
 d0028d0ba39fa2f839fac6afb2cd25da6063736ab67c71f3a15dda1dfe36ad37  UniversalBackup_0.1.0-beta.3_Linux_portable.AppImage
 d85749bde0284d91d24dd58ce1f558356e28e336a831a52a477cce1d30b5f061  UniversalBackup_0.1.0-beta.3_macOS.dmg
 6d29eb492b7603500e8949443ee8d4cd24c0e7a63c44434f62d2b89113a8a704  UniversalBackup_0.1.0-beta.3_macOS.app.tar.gz
+2345512f0970ea0db37870cfbcd4cfc1fc631e24ab9610b13665d477e117f539  Manuale-Universal-Backup-0.1.0-beta.3-ITA.pdf
+582a809cd3792ee7f3275778a9f3403f74097a233cce1dc829060164e5ba434d  User-Guide-Universal-Backup-0.1.0-beta.3-ENG.pdf
