@@ -1,0 +1,3 @@
+#!/bin/sh
+# ub-testo "italiano" "inglese"
+case "$LANG" in it*) echo "$1";; *) echo "$2";; esac

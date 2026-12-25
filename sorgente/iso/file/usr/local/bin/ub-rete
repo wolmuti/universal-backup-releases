@@ -1,0 +1,9 @@
+#!/bin/bash
+# Collega una cartella condivisa (NAS o Windows) in /media/rete, da scegliere poi nel programma.
+r=$(zenity --forms --title "$(ub-testo "Cartella di rete" "Network folder")" --text "$(ub-testo "Collega un NAS o una cartella condivisa" "Connect a NAS or shared folder")" --separator $'\x1f' \
+  --add-entry "$(ub-testo "Percorso (es. //192.168.1.10/backup)" "Path (e.g. //192.168.1.10/backup)")" --add-entry "$(ub-testo Utente User)" --add-password "Password") || exit 0
+IFS=$'\x1f' read -r p u w <<< "$r"
+p=${p//\\//}; mkdir -p /media/rete; umount /media/rete 2>/dev/null
+c=$(mktemp); chmod 600 "$c"; printf 'username=%s\npassword=%s\n' "${u:-guest}" "$w" > "$c"
+if e=$(mount -t cifs "$p" /media/rete -o "credentials=$c,iocharset=utf8" 2>&1); then zenity --info --text "$(ub-testo "Collegata in /media/rete" "Connected at /media/rete")"; else zenity --error --no-markup --text "$e"; fi
+rm -f "$c"

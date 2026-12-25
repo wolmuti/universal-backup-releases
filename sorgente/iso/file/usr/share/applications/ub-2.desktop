@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[it]=File
+Exec=pcmanfm /media
+Icon=system-file-manager

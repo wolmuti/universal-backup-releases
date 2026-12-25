@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Shut down
+Name[it]=Spegni
+Exec=ub-spegni
+Icon=system-shutdown

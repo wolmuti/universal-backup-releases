@@ -1,0 +1,76 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Universal Backup",
+  "mainBinaryName": "universal-backup",
+  "version": "0.1.0-beta.3",
+  "identifier": "com.wolmuti.universalbackup",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "create": false,
+        "title": "Universal Backup BETA · by wolmuti",
+        "width": 1180,
+        "height": 800,
+        "minWidth": 860,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "Backup e disaster recovery (BETA) by wolmuti",
+    "copyright": "© 2026 wolmuti",
+    "publisher": "wolmuti",
+    "homepage": "https://wolmuti.com",
+    "longDescription": "Universal Backup BETA by wolmuti: backup completi, incrementali e differenziali, ripristino di singoli file, cifratura, pianificazione, notifiche email e kit di emergenza. Versione di prova gratuita, in italiano e inglese.",
+    "licenseFile": "../legal/LICENZA-LICENSE.txt",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "languages": [
+          "English",
+          "Italian"
+        ],
+        "displayLanguageSelector": false,
+        "installMode": "perMachine",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "nsis/servizio.nsh"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc1QUE1Q0VENUYxQ0I0QjIKUldTeXRCeGY3VnlxZGFyZ1BRSW9aTHdveGpWSmEvYVpQU25IREprRS9ZWFRlanNEaXpXd0R1NU0K",
+      "endpoints": [
+        "https://wolmuti.com/wp-json/wolmuti/v1/aggiornamento?app=universal-backup&target={{target}}&arch={{arch}}&current_version={{current_version}}"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

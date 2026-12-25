@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ -e /root/universal-backup/progresso.json ]; then zenity --question --text "$(ub-testo "C'è un'operazione in corso. Spegnere comunque?" "An operation is running. Shut down anyway?")" || exit 0; fi
+zenity --question --title "$(ub-testo Spegni "Shut down")" --text "$(ub-testo "Cosa vuoi fare?" "What do you want to do?")" --ok-label "$(ub-testo Spegni "Shut down")" --cancel-label "$(ub-testo Annulla Cancel)" --extra-button "$(ub-testo Riavvia Restart)" > /tmp/scelta
+c=$?; if [ $c = 0 ]; then poweroff; elif [ -s /tmp/scelta ]; then reboot; fi

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Sessione grafica della ISO: barra con gli strumenti e Universal Backup a tutto schermo.
+if grep -q 'ub.lingua=en' /proc/cmdline; then export LANG=en_GB.UTF-8; setxkbmap gb; else export LANG=it_IT.UTF-8; setxkbmap it; fi
+export LANGUAGE=${LANG%%.*} UNIVERSAL_BACKUP_ISO=1 UNIVERSAL_BACKUP_DATI=/root/universal-backup WEBKIT_DISABLE_COMPOSITING_MODE=1 GTK_THEME=Adwaita XDG_RUNTIME_DIR=/run/user/0
+mkdir -p $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
+# I dischi collegati compaiono a sinistra nelle finestre di scelta delle cartelle.
+mkdir -p /media ~/.config/gtk-3.0; echo "file:///media $(ub-testo Dischi Drives)" > ~/.config/gtk-3.0/bookmarks
+exec dbus-run-session -- bash -c '
+  xset s off -dpms; xsetroot -solid "#0b1f3a"
+  openbox & tint2 & nm-applet & ub-dischi &
+  while true; do universal-backup; zenity --question --title "Universal Backup" --icon-name=dialog-question \
+    --text "$(ub-testo "Hai chiuso Universal Backup." "You closed Universal Backup.")" --ok-label "$(ub-testo Riapri Reopen)" --cancel-label "$(ub-testo "Usa gli altri strumenti" "Use the other tools")" || { while ! [ -e /run/ub-riapri ]; do sleep 1; done; }; rm -f /run/ub-riapri; done'

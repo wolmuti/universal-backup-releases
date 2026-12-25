@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Network folder
+Name[it]=Cartella di rete
+Exec=ub-rete
+Icon=network-server

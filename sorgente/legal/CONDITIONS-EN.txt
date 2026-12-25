@@ -1,0 +1,52 @@
+UNIVERSAL BACKUP (BETA) by wolmuti
+END USER LICENSE, BETA TERMS AND DISCLAIMER OF LIABILITY
+Terms version: 1 - December 2026
+
+By installing, launching or using Universal Backup (the "Software") you accept these terms. If you do not accept them, do not install or use the Software.
+
+1. OWNER
+The Software is developed and distributed by wolmuti ("wolmuti", "we"). Contact: support@wolmuti.com - website: wolmuti.com.
+
+2. FREE LICENSE
+wolmuti grants you a free, non-exclusive, non-transferable and revocable license to install and use the Software, including for your professional or business activity and to assist your customers. You may not sell, rent or distribute the Software as your own product, nor remove the references to wolmuti. All rights not expressly granted remain with wolmuti. Revocation or the end of the beta does not prevent you from using the version you have to restore backups already made.
+
+3. BETA VERSION
+The Software is a BETA version, i.e. a test version still under development. It may contain bugs, behave unexpectedly, fail to copy all files, produce incomplete or unrestorable backups, slow down or freeze your computer and cause loss or corruption of data.
+
+4. DO NOT USE IT AS YOUR ONLY COPY
+While the Software is in beta always keep at least one other copy of your data, made with a different tool and stored on another medium. Check the result of your backups regularly and run periodic restore tests. Backup immutability and the detection of suspicious changes reduce risks but do not guarantee protection from viruses, ransomware or anyone in control of the computer. The functions that write an image to a disk ERASE ALL ITS CONTENT: check the chosen disk carefully.
+
+5. NO WARRANTY
+The Software is provided free of charge "as is" and "as available". To the maximum extent permitted by law, wolmuti gives no warranty of any kind, express or implied, including warranties of error-free or uninterrupted operation, of completeness and restorability of backups, of execution of scheduled backups, of delivery of notifications, of fitness for a particular purpose, of compatibility with your computer or other software, or of compliance with legal or contractual data retention obligations.
+
+6. LIMITATION OF LIABILITY
+To the maximum extent permitted by law, wolmuti, its owners, contributors and suppliers are not liable for any damage, direct or indirect, arising from the installation, use or inability to use the Software, including by way of example: loss, alteration, failure to save, failure to restore or disclosure of data; notifications not sent or not received; damage to the computer, operating system, disks or other programs; data recovery costs; business interruption, loss of profit, penalties or reputational damage. This does not affect cases of wilful misconduct or gross negligence and any other case in which liability cannot be excluded or limited by law, including mandatory consumer rights.
+
+7. USER RESPONSIBILITY
+You are responsible for choosing what to back up, the exclusions, the destination and the number of backups to keep (the oldest are deleted), for checking the results, for the safekeeping of the media and of the emergency kit, and for the commands you ask the Software to run before and after backups. If you protect a backup with a password and lose it, THE DATA CANNOT BE RECOVERED, not even by wolmuti. If you back up other people's data you must be authorized to do so and comply with personal data protection rules: for that data you, not wolmuti, are the controller or processor.
+
+8. DIGITAL SIGNATURE OF THE PROGRAM
+In this beta phase the program and its installer are NOT yet digitally signed with a certificate recognized by Microsoft and Apple. For this reason Windows (SmartScreen) and macOS (Gatekeeper) may show a warning such as "unknown publisher" or "unidentified developer": this is normal for unsigned programs. Signing will come with the official release. Updates installed from within the program are instead verified with a wolmuti key. Download the Software only from wolmuti.com: wolmuti is not liable for copies obtained from other sources or modified by third parties.
+
+9. DATA, STATISTICS AND REPORTS
+a) Your files and backups stay on your computers and in the destinations you choose: wolmuti does not receive them and cannot read them.
+b) On every installation or update, after these terms are accepted, the Software sends wolmuti an anonymous message used only for internal statistics: program name and version, previous version, operating system, processor architecture, language and the country set in the computer's regional settings. The IP address is not recorded and the message contains no identifiers. You can turn it off in Settings > Statistics.
+c) Daily usage statistics (with a random installation code) are sent only if you turn them on; you can turn them off at any time: the code is also deleted from the server.
+d) The Software checks on wolmuti.com whether a new version is available, without sending personal data.
+e) If you send a report ("Support & feedback"), wolmuti receives the text you write, the name and email you provide (optional), version and operating system and, only if you choose so, the program's error log, which may contain file names and paths but not file contents. We use this data only to reply and improve the Software. For information or deletion: support@wolmuti.com.
+f) Email notifications are sent from your computer through the mail server you configure: they do not pass through wolmuti. The passwords you save stay on your computer.
+
+10. THIRD-PARTY COMPONENTS
+The Software includes open source components (including, in the bootable ISO, Ubuntu and the Linux kernel; and also Tauri, React, Zstandard, BLAKE3, RustCrypto and lettre) distributed under their respective licenses, which remain valid for those components. Some functions use operating system tools, subject to the terms of their respective vendors.
+
+11. CHANGES, UPDATES AND END OF THE BETA
+wolmuti may modify, update, suspend or discontinue the Software or the beta version at any time and may update these terms: the new terms will be shown in the program and must be accepted to continue using it. The Software is free: wolmuti is not obliged to provide support, fixes or updates.
+
+12. INDEMNITY
+You agree to hold wolmuti harmless from third-party claims arising from your use of the Software in breach of these terms or of the law, including backing up third-party data without authorization.
+
+13. GOVERNING LAW AND JURISDICTION
+These terms are governed by Italian law. Any dispute is subject to the court of wolmuti's registered location, unless you are a consumer: in that case the court of your place of residence or domicile has jurisdiction. If a clause is invalid, the others remain valid. In case of discrepancy the Italian text prevails.
+
+14. SPECIFIC APPROVAL
+Under articles 1341 and 1342 of the Italian Civil Code, the user declares to specifically approve the following clauses: 3 (beta version), 4 (do not use it as your only copy), 5 (no warranty), 6 (limitation of liability), 7 (user responsibility), 8 (digital signature), 11 (changes and end of the beta), 12 (indemnity), 13 (governing law and jurisdiction).

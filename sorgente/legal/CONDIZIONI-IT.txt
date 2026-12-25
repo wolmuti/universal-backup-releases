@@ -1,0 +1,52 @@
+UNIVERSAL BACKUP (BETA) by wolmuti
+LICENZA D'USO, CONDIZIONI DELLA VERSIONE BETA ED ESCLUSIONE DI RESPONSABILITÀ
+Versione delle condizioni: 1 - dicembre 2026
+
+Installando, avviando o usando Universal Backup (il "Software") accetti queste condizioni. Se non le accetti, non installare e non usare il Software.
+
+1. TITOLARE
+Il Software è sviluppato e distribuito da wolmuti ("wolmuti", "noi"). Contatti: support@wolmuti.com - sito: wolmuti.com.
+
+2. LICENZA GRATUITA
+wolmuti ti concede una licenza gratuita, non esclusiva, non trasferibile e revocabile per installare e usare il Software, anche per la tua attività professionale o d'impresa e per assistere i tuoi clienti. Non puoi vendere, noleggiare o distribuire il Software come prodotto tuo, né rimuovere i riferimenti a wolmuti. Tutti i diritti non concessi espressamente restano di wolmuti. La revoca o la fine della beta non ti impediscono di usare la versione che possiedi per ripristinare i backup già fatti.
+
+3. VERSIONE BETA
+Il Software è una versione BETA, cioè di prova e ancora in sviluppo. Può contenere errori, funzionare in modo diverso dal previsto, non copiare tutti i file, produrre backup incompleti o non ripristinabili, rallentare o bloccare il computer e causare la perdita o il danneggiamento di dati.
+
+4. NON USARLO COME UNICA COPIA
+Finché il Software è in versione beta conserva sempre almeno un'altra copia dei tuoi dati, fatta con uno strumento diverso e tenuta su un altro supporto. Controlla regolarmente l'esito dei backup e fai prove periodiche di ripristino. L'immutabilità dei backup e il controllo delle modifiche sospette riducono i rischi ma non garantiscono la protezione da virus, ransomware o da chi ha il controllo del computer. Le funzioni che scrivono un'immagine su un disco ne CANCELLANO TUTTO IL CONTENUTO: verifica con attenzione il disco scelto.
+
+5. NESSUNA GARANZIA
+Il Software è fornito gratuitamente "così com'è" e "come disponibile". Nei limiti massimi consentiti dalla legge, wolmuti non fornisce alcuna garanzia, espressa o implicita, tra cui garanzie di funzionamento senza errori o interruzioni, di completezza e ripristinabilità dei backup, di esecuzione dei backup pianificati, di consegna delle notifiche, di idoneità a uno scopo particolare, di compatibilità con il tuo computer o con altri programmi, o di conformità a obblighi di legge o contrattuali di conservazione dei dati.
+
+6. LIMITAZIONE DI RESPONSABILITÀ
+Nei limiti massimi consentiti dalla legge, wolmuti, i suoi titolari, collaboratori e fornitori non sono responsabili per alcun danno, diretto o indiretto, derivante dall'installazione, dall'uso o dall'impossibilità di usare il Software, compresi a titolo di esempio: perdita, alterazione, mancato salvataggio, mancato ripristino o divulgazione di dati; notifiche non inviate o non ricevute; danni al computer, al sistema operativo, ai dischi o ad altri programmi; costi di recupero dei dati; interruzione dell'attività, mancato guadagno, sanzioni o danni d'immagine. Restano salvi i casi di dolo o colpa grave e ogni altro caso in cui la responsabilità non può essere esclusa o limitata per legge, compresi i diritti inderogabili riconosciuti ai consumatori.
+
+7. RESPONSABILITÀ DELL'UTENTE
+Sei responsabile della scelta di cosa salvare, delle esclusioni, della destinazione e del numero di backup da conservare (i più vecchi vengono eliminati), del controllo degli esiti, della custodia dei supporti e del kit di emergenza e dei comandi che chiedi al Software di eseguire prima e dopo i backup. Se proteggi un backup con una password e la perdi, I DATI NON SONO RECUPERABILI, nemmeno da wolmuti. Se salvi dati di altre persone devi essere autorizzato a farlo e rispettare le norme sulla protezione dei dati personali: per quei dati il titolare o il responsabile del trattamento sei tu, non wolmuti.
+
+8. FIRMA DIGITALE DEL PROGRAMMA
+In questa fase beta il programma e il suo installer NON sono ancora firmati digitalmente con un certificato riconosciuto da Microsoft e Apple. Per questo Windows (SmartScreen) e macOS (Gatekeeper) possono mostrare un avviso come "editore sconosciuto" o "sviluppatore non identificato": è normale per i programmi non firmati. La firma arriverà con la versione ufficiale. Gli aggiornamenti installati dall'interno del programma sono invece verificati con una chiave di wolmuti. Scarica il Software solo da wolmuti.com: wolmuti non risponde di copie ottenute da altre fonti o modificate da terzi.
+
+9. DATI, STATISTICHE E SEGNALAZIONI
+a) I tuoi file e i tuoi backup restano sui tuoi computer e nelle destinazioni che scegli: wolmuti non li riceve e non può leggerli.
+b) A ogni installazione o aggiornamento, dopo l'accettazione di queste condizioni, il Software invia a wolmuti un messaggio anonimo usato solo per statistiche interne: nome e versione del programma, versione precedente, sistema operativo, architettura del processore, lingua e il paese indicato nelle impostazioni internazionali del computer. L'indirizzo IP non viene registrato e il messaggio non contiene codici identificativi. Puoi disattivarlo in Impostazioni > Statistiche.
+c) Le statistiche d'uso giornaliere (con un codice casuale dell'installazione) vengono inviate solo se le attivi tu; puoi disattivarle quando vuoi: il codice viene cancellato anche dal server.
+d) Il Software controlla sul sito wolmuti.com se è disponibile una nuova versione, senza inviare dati personali.
+e) Se invii una segnalazione ("Assistenza e feedback"), wolmuti riceve il testo che scrivi, il nome e l'email che indichi (facoltativi), versione e sistema operativo e, solo se lo scegli, il registro degli errori del programma, che può contenere nomi e percorsi di file ma non il loro contenuto. Usiamo questi dati solo per rispondere e migliorare il Software. Per informazioni o cancellazione: support@wolmuti.com.
+f) Le notifiche email partono dal tuo computer attraverso il server di posta che configuri tu: non passano da wolmuti. Le password che salvi restano sul tuo computer.
+
+10. COMPONENTI DI TERZE PARTI
+Il Software include componenti open source (tra cui, nella ISO avviabile, Ubuntu e il kernel Linux; e inoltre Tauri, React, Zstandard, BLAKE3, RustCrypto e lettre) distribuiti con le rispettive licenze, che restano valide per tali componenti. Alcune funzioni usano strumenti del sistema operativo, soggetti alle condizioni dei rispettivi produttori.
+
+11. MODIFICHE, AGGIORNAMENTI E FINE DELLA BETA
+wolmuti può modificare, aggiornare, sospendere o interrompere il Software o la versione beta in qualsiasi momento e può aggiornare queste condizioni: le nuove condizioni ti verranno mostrate nel programma e andranno accettate per continuare a usarlo. Il Software è gratuito: wolmuti non è obbligata a fornire assistenza, correzioni o aggiornamenti.
+
+12. MANLEVA
+Ti impegni a tenere indenne wolmuti da pretese di terzi derivanti da un tuo uso del Software contrario a queste condizioni o alla legge, compreso il salvataggio di dati di terzi senza autorizzazione.
+
+13. LEGGE APPLICABILE E FORO
+Queste condizioni sono regolate dalla legge italiana. Per ogni controversia è competente il foro della sede di wolmuti, salvo che tu sia un consumatore: in tal caso è competente il foro del tuo luogo di residenza o domicilio. Se una clausola risulta invalida, le altre restano valide.
+
+14. APPROVAZIONE SPECIFICA
+Ai sensi degli articoli 1341 e 1342 del Codice Civile, l'utente dichiara di approvare specificamente le seguenti clausole: 3 (versione beta), 4 (non usarlo come unica copia), 5 (nessuna garanzia), 6 (limitazione di responsabilità), 7 (responsabilità dell'utente), 8 (firma digitale), 11 (modifiche e fine della beta), 12 (manleva), 13 (legge applicabile e foro).

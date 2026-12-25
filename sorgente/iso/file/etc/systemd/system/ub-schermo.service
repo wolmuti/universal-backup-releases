@@ -1,0 +1,19 @@
+[Unit]
+Description=Universal Backup by wolmuti - schermo
+After=systemd-user-sessions.service dbus.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/root
+WorkingDirectory=/root
+ExecStart=/usr/bin/xinit /usr/local/bin/ub-sessione -- /usr/bin/X :0 vt1 -nolisten tcp
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

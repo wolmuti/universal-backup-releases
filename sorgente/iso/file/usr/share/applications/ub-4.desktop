@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Partitions
+Name[it]=Partizioni
+Exec=gparted
+Icon=/usr/share/icons/hicolor/48x48/apps/gparted.png

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Collega da solo ogni disco in /media/<etichetta>, compresi quelli inseriti dopo. Ognuno una volta: se viene smontato resta smontato.
+declare -A fatti
+# campo NOME: legge un valore dalla riga di lsblk -P senza interpretarlo (le etichette arrivano da dischi qualunque).
+campo() { [[ $riga =~ (^| )$1=\"([^\"]*)\" ]] && echo "${BASH_REMATCH[2]}"; }
+while true; do
+  while read -r riga; do
+    NAME=$(campo NAME) FSTYPE=$(campo FSTYPE) LABEL=$(campo LABEL) UUID=$(campo UUID) MOUNTPOINT=$(campo MOUNTPOINT)
+    chiave="$NAME-$UUID"
+    [ -n "$FSTYPE" ] && [ -z "$MOUNTPOINT" ] && [ -z "${fatti[$chiave]}" ] && [ "$LABEL" != UBEFI ] || continue
+    case "$FSTYPE" in ext?|ntfs|vfat|exfat|btrfs|xfs) ;; *) continue;; esac
+    disp=/dev/$NAME; [ -b "$disp" ] || disp=/dev/mapper/$NAME
+    nome=${LABEL:-$NAME}; nome=${nome//[^[:alnum:]_. -]/_}; nome=${nome#.}; dove="/media/${nome:-$NAME}"
+    mountpoint -q "$dove" && dove="$dove-$NAME"
+    mkdir -p "$dove"
+    [ "$FSTYPE" = ntfs ] && tipo=ntfs-3g || tipo=$FSTYPE
+    if e=$(mount -t "$tipo" "$disp" "$dove" 2>&1 || mount -t "$tipo" -o ro "$disp" "$dove" 2>&1); then fatti[$chiave]=1; else
+      rmdir "$dove" 2>/dev/null
+      case "$e" in *busy*) ;; *) fatti[$chiave]=1;; esac   # occupato (per esempio in scrittura): riprova dopo
+    fi
+  done < <(lsblk -Pn -o NAME,FSTYPE,LABEL,UUID,MOUNTPOINT,TYPE | grep -E 'TYPE="(disk|part|lvm)"')
+  sleep 3
+done

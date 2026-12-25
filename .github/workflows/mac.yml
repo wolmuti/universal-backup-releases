@@ -1,0 +1,46 @@
+# Compila Universal Backup per macOS (Apple Silicon e Intel) dal codice in sorgente/, lo prova e mette i file
+# nella cartella v<versione>/ (wolmuti.com li scarica da lì). Si avvia da Actions › Run workflow oppure
+# a ogni modifica del codice in sorgente/. Windows, Linux e la ISO si compilano a parte.
+name: Versione Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["sorgente/**", ".github/workflows/mac.yml"]
+permissions:
+  contents: write
+concurrency: mac
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run: { working-directory: sorgente, shell: bash }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: sorgente/package-lock.json }
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin && rustup default stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: sorgente/src-tauri }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Prove del motore e del programma
+        run: mkdir -p dist && cd src-tauri && cargo test --workspace
+      - name: Compila
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Prepara i file
+        run: |
+          V=$(node -p "require('./package.json').version"); B=src-tauri/target/universal-apple-darwin/release/bundle; U=../uscita; mkdir -p $U
+          cp $B/dmg/*.dmg $U/UniversalBackup_${V}_macOS.dmg
+          ditto -c -k --keepParent "$B/macos/Universal Backup.app" $U/UniversalBackup_${V}_macOS.zip
+          # Pacchetto per l'aggiornamento dall'interno del programma: la firma si aggiunge a parte.
+          COPYFILE_DISABLE=1 tar -C $B/macos -czf $U/UniversalBackup_${V}_macOS.app.tar.gz "Universal Backup.app"
+          ls -l $U
+      - name: Prova del programma
+        run: bash prove/mac.sh "src-tauri/target/universal-apple-darwin/release/bundle/macos/Universal Backup.app" "$RUNNER_TEMP/foto"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: schermate, path: "${{ runner.temp }}/foto", retention-days: 5 }
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: uscita, retention-days: 5 }

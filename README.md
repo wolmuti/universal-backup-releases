@@ -1,12 +1,12 @@
 # Universal Backup (BETA) · by wolmuti
 
-Versioni pubbliche di **Universal Backup**, il programma di backup gratuito per Windows e Linux, in italiano e inglese. La versione per macOS arriverà.
-Public releases of **Universal Backup**, the free backup program for Windows and Linux, in Italian and English. The macOS version will follow.
+Versioni pubbliche di **Universal Backup**, il programma di backup gratuito per Windows, macOS e Linux, in italiano e inglese.
+Public releases of **Universal Backup**, the free backup program for Windows, macOS and Linux, in Italian and English.
 
 **Scarica dal sito / Download from:** https://wolmuti.com/it/universal-backup/ · https://wolmuti.com/en/universal-backup-en/
 
-Questo repository contiene solo i file pubblicati: ogni versione è nella cartella `v<versione>/`, con le impronte in `SHA256.txt`.
-This repository only holds the published files: each version is in the `v<version>/` folder, with checksums in `SHA256.txt`.
+Ogni versione è nella cartella `v<versione>/`, con le impronte in `SHA256.txt`. Il codice è in `sorgente/`: è pubblico per trasparenza e per compilare le versioni, ma non è open source, valgono le condizioni in `sorgente/legal/LICENZA-LICENSE.txt`.
+Each version is in the `v<version>/` folder, with checksums in `SHA256.txt`. The source is in `sorgente/`: it is public for transparency and to build the releases, but it is not open source, the terms in `sorgente/legal/LICENZA-LICENSE.txt` apply.
 
 ## ISO di disaster recovery / Disaster recovery ISO
 
