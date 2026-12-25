@@ -10,7 +10,16 @@ use std::process::Command;
 /// Ogni quanti minuti l'attività di Windows controlla se c'è un backup da fare.
 const OGNI_MINUTI: u32 = 10;
 
+/// Fa parte del percorso dei backup, quindi non deve cambiare. Su macOS il nome di rete dipende dalla rete a cui si è
+/// collegati: si usa quello scelto in Impostazioni di Sistema.
 pub fn computer() -> String {
+    #[cfg(target_os = "macos")]
+    {
+        static NOME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+        if let Some(n) = NOME.get_or_init(|| esegui(comando("scutil").args(["--get", "ComputerName"])).ok().map(|n| n.trim().to_string()).filter(|n| !n.is_empty())) {
+            return n.clone();
+        }
+    }
     gethostname::gethostname().to_string_lossy().split('.').next().unwrap_or("computer").to_string()
 }
 

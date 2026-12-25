@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - name: Prove del motore e del programma
-        run: mkdir -p dist && cd src-tauri && cargo test --workspace
+        run: mkdir -p dist && cd src-tauri && cargo test --workspace && cargo build -p motore --example archivio
       - name: Compila
         run: npx tauri build --target universal-apple-darwin --bundles app,dmg
       - name: Prepara i file
@@ -38,9 +38,20 @@ jobs:
           COPYFILE_DISABLE=1 tar -C $B/macos -czf $U/UniversalBackup_${V}_macOS.app.tar.gz "Universal Backup.app"
           ls -l $U
       - name: Prova del programma
-        run: bash prove/mac.sh "src-tauri/target/universal-apple-darwin/release/bundle/macos/Universal Backup.app" "$RUNNER_TEMP/foto"
-      - uses: actions/upload-artifact@v7
+        run: bash prove/mac.sh "src-tauri/target/universal-apple-darwin/release/bundle/macos/Universal Backup.app" "$RUNNER_TEMP/foto" src-tauri/target/debug/examples/archivio
+      - name: Schermate della prova nel ramo «prove»
         if: always()
-        with: { name: schermate, path: "${{ runner.temp }}/foto", retention-days: 5 }
-      - uses: actions/upload-artifact@v7
-        with: { name: mac, path: uscita, retention-days: 5 }
+        run: |
+          cd "$RUNNER_TEMP" && [ -d foto ] || exit 0
+          git init -qb prove prove && cp foto/* prove/ && cd prove && git add -A
+          git -c user.name=wolmuti-bot -c user.email=support@wolmuti.com commit -qm "Schermate della prova su Mac"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" prove
+      - name: Pubblica nella cartella della versione
+        working-directory: .
+        run: |
+          D=v$(node -p "require('./sorgente/package.json').version"); mkdir -p $D
+          # Un file già pubblicato non si sostituisce: il sito ne tiene una copia.
+          for f in uscita/*; do [ -e "$D/$(basename "$f")" ] && { echo "::notice::Versione già pubblicata: niente da fare"; exit 0; }; done
+          cp uscita/* $D/; git add $D
+          git -c user.name=wolmuti-bot -c user.email=support@wolmuti.com commit -qm "macOS ${D#v}"
+          git pull -q --rebase && git push

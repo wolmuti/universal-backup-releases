@@ -1,9 +1,10 @@
 #!/bin/bash
 # Prova del programma su un Mac vero (o su un Mac di GitHub Actions): finestra, X, servizio, backup, blocco dei file.
-# Uso: prove/mac.sh "/percorso/Universal Backup.app" cartella-delle-schermate
+# Uso: prove/mac.sh "/percorso/Universal Backup.app" cartella-delle-schermate programma-di-prova
+# Il programma di prova si compila con: cargo build -p motore --example archivio
 # Attenzione: sostituisce l'app installata e i dati di Universal Backup di questo utente.
 set -u
-APP=$1; FOTO=$2; mkdir -p "$FOTO"; KO=0
+APP=$1; FOTO=$2; MOTORE=$3; mkdir -p "$FOTO"; KO=0
 D="$HOME/Library/Application Support/Universal Backup"; P="/Applications/Universal Backup.app"; X="$P/Contents/MacOS/universal-backup"
 W=$HOME/ub-prova; A=$W/backup
 ok() { echo "OK   $1"; }; ko() { echo "KO   $1"; KO=1; }
@@ -21,6 +22,9 @@ codesign --verify --deep --strict "$P" && ok "firma ad hoc integra" || ko "firma
 prova "Intel e Apple Silicon" lipo "$X" -verify_arch x86_64 arm64
 echo "ciao" > "$W/dati/perché.txt"; head -c 5000000 /dev/urandom > "$W/dati/sotto/grande.bin"; ln -s perché.txt "$W/dati/collegamento"; touch "$W/dati/.DS_Store"
 
+# L'archivio lo crea di solito la finestra, quando si salva un backup nuovo.
+ARCH=$("$MOTORE" crea "$A" "$(scutil --get ComputerName)" Prova) || ko "archivio creato"; echo "$ARCH"
+
 # Condizioni già accettate e statistiche spente: la prova non invia nulla a wolmuti.com.
 cat > "$D/impostazioni.json" <<J
 {"condizioni":1,"lingua":"it","ultima_versione":"$("$X" --versione)","statistiche_installazione":false,"statistiche_uso":false,"pianificatore":true,
@@ -34,6 +38,8 @@ aspetta "il servizio è registrato" launchctl list com.wolmuti.universalbackup
 aspetta "backup eseguito" grep -q '"operazione": *"backup"' "$D/cronologia.json"
 cat "$D/cronologia.json"; find "$A" -maxdepth 5
 grep -q '"esito": *"ok"' "$D/cronologia.json" && ok "backup riuscito" || ko "backup riuscito"
+"$MOTORE" ripristina "$ARCH" "$W/ripristino"; rm "$W/dati/.DS_Store"
+diff -r "$W/dati" "$W/ripristino$W/dati" && [ "$(readlink "$W/ripristino$W/dati/collegamento")" = perché.txt ] && ok "file ripristinati identici" || ko "file ripristinati identici"
 F=$(find "$A" -name punto.json | head -1)
 if [ -n "$F" ] && ! rm -f "$F" 2> /dev/null && [ -e "$F" ]; then ok "backup immutabile bloccato"; else ko "backup immutabile bloccato"; fi
 
