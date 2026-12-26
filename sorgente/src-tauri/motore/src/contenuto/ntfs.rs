@@ -175,6 +175,26 @@ impl Volume {
         }
     }
 
+    /// Cambia alcuni byte di un file senza toccare nient'altro: (posizione nel file, nuovi byte).
+    pub fn riscrivi(&mut self, record: u64, modifiche: &[(u64, Vec<u8>)]) -> Esito<()> {
+        let Dati::Fuori { tratti, scritti, unita: None, .. } = self.dati(record)? else { return Err(danneggiato("NTFS")) };
+        for (da, b) in modifiche {
+            if da + b.len() as u64 > scritti {
+                return Err(danneggiato("NTFS"));
+            }
+            let mut inizio = 0;
+            for (dove, lungo) in &tratti {
+                let (a, z) = ((*da).max(inizio), (da + b.len() as u64).min(inizio + lungo));
+                if a < z {
+                    let p = dove.ok_or_else(|| danneggiato("NTFS"))? + a - inizio;
+                    self.f.scrivi_a(p, &b[(a - da) as usize..(z - da) as usize])?;
+                }
+                inizio += lungo;
+            }
+        }
+        Ok(())
+    }
+
     fn semplice(&mut self, tratti: &[Tratto], byte: u64, scritti: u64, scrivi: Scrivi) -> Esito<()> {
         let mut b = vec![0u8; 1 << 20];
         let mut pos = 0;

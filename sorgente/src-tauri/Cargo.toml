@@ -1,6 +1,6 @@
 [package]
 name = "universal-backup"
-version = "0.1.0-beta.3"
+version = "0.1.0-beta.4"
 description = "Universal Backup by wolmuti"
 authors = ["wolmuti"]
 edition = "2024"

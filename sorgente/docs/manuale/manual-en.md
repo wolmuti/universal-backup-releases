@@ -89,12 +89,26 @@ It is a complete system with Universal Backup, which works even if the computer 
 4. **To save the whole computer**: new backup, “Entire computer”.
 5. **To restore it**: Restore, Open from disk, choose the date, tick the disk or partition to restore and press **Erase and write here** next to the destination. With several disks repeat for each one. The destination must be at least as large as the original.
 > Writing an image to a disk erases all its content. Check carefully which disk you choose.
-## 6. Email notifications
+## 6. Cloning a disk
+**Clone disk** copies a whole disk to another one, including between two USB drives, without making a backup first. Use it to keep a spare disk ready to start, or to move to a new disk. It is not available on Mac.
+![Cloning a disk](clona 1000x1310 fermo=1&clona=1)
+1. Connect the disk where the copy will be created. On Windows open the program as administrator: you can clone the Windows disk while you use it. For the system disk of a Linux PC start the computer from the ISO.
+2. Choose the disk to copy and the one where the copy is created. The second can be smaller, if the partitions fit; if it is larger the extra space stays free and you can assign it later with Disk Management.
+3. Say how you will use the copy: connected to a USB port, or installed inside the computer in place of the current disk.
+4. Press **Erase and clone**. At the end the copy is read back and compared with the original.
+> The content of the disk where you create the copy is erased. Check its name and size before confirming.
+### Starting the copy
+Turn the computer on while pressing the boot menu key (often F12, F11, F9 or Esc) and choose the USB drive. The first start may be slower. An external SSD is better: the system is very slow from a USB stick.
+- **Windows**: the copy gets its own identifiers, so the original can stay connected.
+- **Linux, encrypted disks or formats the program does not know**: the identifiers stay the same. Disconnect the original before starting the copy.
+- **BitLocker**: clone from the program opened in Windows; the copy will not be encrypted, and you can turn BitLocker on again afterwards. When cloning from the ISO the disk stays encrypted and may not start from USB.
+Windows and some programs may ask for activation again, especially on another computer.
+## 7. Email notifications
 ![Mail server settings](notifiche 1000x620)
 Enter the SMTP server details of your mailbox and press **Send test email**: it saves them and sends a message. The most common values are port 587 with STARTTLS or 465 with SSL/TLS. Gmail and Outlook need an “app password”, created in the account security settings.
 For each backup you choose whether to always get the email, only when there is a problem, or never.
-## 7. Updates
+## 8. Updates
 The program checks for a new version and tells you at the top. Press **Update now**: it downloads the package, checks its signature, installs it and restarts. With .deb and .rpm packages the download page opens. You can also check from Settings.
-## 8. Privacy and support
+## 9. Privacy and support
 Your files are never sent to wolmuti. Every installation or update sends an anonymous message (version, system, language, configured country), which you can turn off in Settings.
 For problems, opinions or ideas use **Support & feedback** in the program, or write to support@wolmuti.com. Website: wolmuti.com.

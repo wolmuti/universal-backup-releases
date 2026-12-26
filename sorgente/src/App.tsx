@@ -10,6 +10,7 @@ import Panoramica from "./pages/Panoramica";
 import Lavori from "./pages/Lavori";
 import EditorLavoro from "./pages/EditorLavoro";
 import Ripristino from "./pages/Ripristino";
+import Clona from "./pages/Clona";
 import Disaster from "./pages/Disaster";
 import Cronologia from "./pages/Cronologia";
 import Notifiche from "./pages/Notifiche";
@@ -36,6 +37,7 @@ function Principale() {
             <NavLink to="/" end><Icona nome="casa" />{t("Panoramica", "Overview")}</NavLink>
             <NavLink to="/lavori"><Icona nome="backup" />{t("Backup", "Backups")}</NavLink>
             <NavLink to="/ripristino"><Icona nome="ripristino" />{t("Ripristino", "Restore")}</NavLink>
+            <NavLink to="/clona"><Icona nome="clona" />{t("Clona disco", "Clone disk")}</NavLink>
             <NavLink to="/disaster"><Icona nome="emergenza" />Disaster recovery</NavLink>
             <hr />
             <NavLink to="/cronologia"><Icona nome="cronologia" />{t("Cronologia", "History")}</NavLink>
@@ -65,6 +67,7 @@ function Principale() {
               <Route path="/lavori" element={<Lavori />} />
               <Route path="/lavori/:id" element={<EditorLavoro />} />
               <Route path="/ripristino" element={<Ripristino />} />
+              <Route path="/clona" element={<Clona />} />
               <Route path="/disaster" element={<Disaster />} />
               <Route path="/cronologia" element={<Cronologia />} />
               <Route path="/notifiche" element={<Notifiche />} />

@@ -3,6 +3,7 @@
 
 pub mod archivio;
 pub mod backup;
+pub mod clone;
 pub mod contenuto;
 pub mod immagine;
 pub mod lingua;

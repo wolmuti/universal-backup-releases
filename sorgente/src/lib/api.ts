@@ -52,7 +52,7 @@ export interface Esecuzione {
   id: string;
   lavoro: string;
   nome: string;
-  operazione: "backup" | "ripristino" | "verifica";
+  operazione: "backup" | "ripristino" | "verifica" | "clonazione";
   tipo: Tipo | "";
   punto: string;
   inizio: string;
@@ -200,6 +200,7 @@ export const api = {
   kit: (id: string, cartella: string) => call<string>("crea_kit", { id, cartella }),
   dischi: (destinazione = "") => call<Disco[]>("dischi", { destinazione }),
   immagineWindows: (destinazione: string) => call<void>("immagine_windows", { destinazione }),
+  clona: (da: Disco, a: Disco, usb: boolean, verifica: boolean) => call<void>("clona", { da, a, usb, verifica }),
   riapriAmministratore: () => call<void>("riapri_amministratore"),
   segnala: (segnalazione: Segnalazione) => call<number>("feedback_invia", { segnalazione }),
   testoSegnalazione: (segnalazione: Segnalazione) => call<{ oggetto: string; testo: string }>("feedback_testo", { segnalazione }),

@@ -1,4 +1,5 @@
 //! File e cartelle dentro l'immagine di un disco: si leggono direttamente dal backup, senza montare nulla e senza driver.
+pub mod avvio;
 mod exfat;
 mod ntfs;
 
@@ -16,6 +17,16 @@ use std::time::{Duration, Instant};
 pub const SEPARA: char = '\u{1f}';
 /// Blocchi da 4 MB tenuti in memoria.
 const IN_MEMORIA: usize = 40;
+
+/// Da dove arrivano i byte: un'immagine dentro un backup oppure un disco vero.
+trait Base: Send {
+    fn byte(&self) -> u64;
+    /// Legge almeno un byte dalla posizione `da`, che è prima della fine.
+    fn leggi(&mut self, da: u64, b: &mut [u8]) -> std::io::Result<usize>;
+    fn scrivi(&mut self, _da: u64, _b: &[u8]) -> std::io::Result<()> {
+        Err(ErrorKind::ReadOnlyFilesystem.into())
+    }
+}
 
 struct Nucleo {
     lettore: Lettore,
@@ -41,10 +52,23 @@ impl Nucleo {
     }
 }
 
-/// Una parte dell'immagine letta come se fosse un file.
+impl Base for Nucleo {
+    fn byte(&self) -> u64 {
+        self.byte
+    }
+    fn leggi(&mut self, da: u64, b: &mut [u8]) -> std::io::Result<usize> {
+        let blocco = self.blocco((da / BLOCCO as u64) as usize).map_err(Error::other)?;
+        let o = (da % BLOCCO as u64) as usize;
+        let quanti = b.len().min(blocco.len().saturating_sub(o));
+        b[..quanti].copy_from_slice(&blocco[o..o + quanti]);
+        Ok(quanti)
+    }
+}
+
+/// Una parte del disco usata come se fosse un file.
 #[derive(Clone)]
 struct Finestra {
-    nucleo: Arc<Mutex<Nucleo>>,
+    nucleo: Arc<Mutex<dyn Base>>,
     inizio: u64,
     byte: u64,
     pos: u64,
@@ -53,15 +77,12 @@ struct Finestra {
 impl Read for Finestra {
     fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
         let mut n = self.nucleo.lock().unwrap();
-        let fine = self.byte.min(n.byte.saturating_sub(self.inizio));
+        let fine = self.byte.min(n.byte().saturating_sub(self.inizio));
         if self.pos >= fine || b.is_empty() {
             return Ok(0);
         }
-        let da = self.inizio + self.pos;
-        let blocco = n.blocco((da / BLOCCO as u64) as usize).map_err(Error::other)?;
-        let o = (da % BLOCCO as u64) as usize;
-        let quanti = b.len().min(blocco.len().saturating_sub(o)).min((fine - self.pos).min(BLOCCO as u64) as usize);
-        b[..quanti].copy_from_slice(&blocco[o..o + quanti]);
+        let lungo = b.len().min((fine - self.pos).min(BLOCCO as u64) as usize);
+        let quanti = n.leggi(self.inizio + self.pos, &mut b[..lungo])?;
         self.pos += quanti as u64;
         Ok(quanti)
     }
@@ -79,10 +100,12 @@ impl Seek for Finestra {
     }
 }
 
-/// Richiesto dalla libreria FAT, che qui legge soltanto.
 impl Write for Finestra {
-    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
-        Err(ErrorKind::ReadOnlyFilesystem.into())
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+        let n = b.len().min(self.byte.saturating_sub(self.pos) as usize);
+        self.nucleo.lock().unwrap().scrivi(self.inizio + self.pos, &b[..n])?;
+        self.pos += n as u64;
+        Ok(n)
     }
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
@@ -93,6 +116,10 @@ impl Finestra {
     fn leggi_a(&mut self, da: u64, b: &mut [u8]) -> Esito<()> {
         self.pos = da;
         self.read_exact(b).map_err(|e| e.to_string())
+    }
+    fn scrivi_a(&mut self, da: u64, b: &[u8]) -> Esito<()> {
+        self.pos = da;
+        self.write_all(b).map_err(|e| e.to_string())
     }
 }
 
@@ -365,7 +392,7 @@ fn figli_fat(v: &DiscoFat, p: &str) -> Esito<Vec<Nodo>> {
 
 /// Un'immagine aperta per sfogliarla.
 pub struct Contenuto {
-    nucleo: Arc<Mutex<Nucleo>>,
+    nucleo: Arc<Mutex<dyn Base>>,
     elemento: String,
     parti: Vec<Parte>,
 }
@@ -381,7 +408,7 @@ impl Contenuto {
     pub fn apri(arch: &Archivio, indice: Arc<Indice>, elemento: &str) -> Esito<Self> {
         let e = indice.voci.iter().find(|e| e.t == Genere::Disco && e.p == elemento).ok_or_else(|| tr("Disco non trovato nel backup", "Disk not found in the backup"))?;
         let (blocchi, byte) = (e.c.clone(), e.s);
-        let nucleo = Arc::new(Mutex::new(Nucleo { lettore: Lettore::nuovo(arch), indice, blocchi, byte, recenti: VecDeque::new() }));
+        let nucleo: Arc<Mutex<dyn Base>> = Arc::new(Mutex::new(Nucleo { lettore: Lettore::nuovo(arch), indice, blocchi, byte, recenti: VecDeque::new() }));
         let mut tutto = Finestra { nucleo: nucleo.clone(), inizio: 0, byte, pos: 0 };
         // Una partizione, o un disco senza tabella delle partizioni, comincia subito con i suoi file.
         let intero = riconosci(&mut tutto);

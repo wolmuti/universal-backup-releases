@@ -1,0 +1,7 @@
+7881e18bd94ac3a9f097741a70b3bc0b7ffd9a2c5e63caf2419c549979d9b102  UniversalBackup_0.1.0-beta.4_Windows_setup.exe
+a0b04a7a4d042aa184190f554b90792f1bbf2ea3a13c06425d00b1a463b400fd  UniversalBackup_0.1.0-beta.4_Windows_portable.zip
+8156bdbd4c922bb6b443dc80b920cf8382d97367c54f5401cdd0a90d7be468fe  UniversalBackup_0.1.0-beta.4_Linux_amd64.deb
+e2b016fa1d6d8ba34f3adddcc9d13c06837a64595c993206d3bc68bec1978138  UniversalBackup_0.1.0-beta.4_Linux_x86_64.rpm
+a3562c34e67f69c3063b5467f0e44d4a28e917a00e9f44032f80acd3f693b3ef  UniversalBackup_0.1.0-beta.4_Linux_portable.AppImage
+88d0ee3d511fcbd2a52e2ad946e1960cd536882fdffd294b29dbdb3cff9d22d3  Manuale-Universal-Backup-0.1.0-beta.4-ITA.pdf
+da15464ee52f433d042f0b5c721e23e00998846584e26ee2afd5298a84bd3170  User-Guide-Universal-Backup-0.1.0-beta.4-ENG.pdf

@@ -475,3 +475,36 @@ fn file_dentro_immagini_vere() {
         }
     }
 }
+
+#[test]
+fn clone_di_un_disco() {
+    use motore::clone::{Opzioni, clona};
+    let t = tempfile::tempdir().unwrap();
+    let (a, b) = (t.path().join("a"), t.path().join("b"));
+    // Una partizione MBR che finisce prima del disco: basta un disco che contenga quella.
+    let mut dati = casuali(BLOCCO * 3);
+    dati[440..512].fill(0);
+    dati[440..444].copy_from_slice(&[1, 2, 3, 4]);
+    dati[450] = 0x83;
+    dati[454..458].copy_from_slice(&2048u32.to_le_bytes());
+    dati[458..462].copy_from_slice(&(((BLOCCO * 2 + 512 * 7) / 512 - 2048) as u32).to_le_bytes());
+    dati[510..512].copy_from_slice(&[0x55, 0xaa]);
+    let fine = BLOCCO * 2 + 512 * 7;
+    fs::write(&a, &dati).unwrap();
+    let da = || Immagine { percorso: "a".into(), nome: "a".into(), parte: false, byte: dati.len() as u64, da: a.clone(), inizio: 0, tratti: vec![] };
+    let prova = |spazio: usize, oss: &Silenzioso| {
+        fs::write(&b, vec![7; spazio]).unwrap();
+        let f = fs::File::options().read(true).write(true).open(&b).unwrap();
+        (clona(&da(), f, spazio as u64, &Opzioni { usb: true, verifica: true, svuota: |_| {} }, oss), fs::read(&b).unwrap())
+    };
+    let (r, copia) = prova(fine, &Silenzioso::default());
+    assert!(r.unwrap().avvisi.is_empty());
+    assert!(copia == dati[..fine], "uguale, identificativo compreso: non si sa che cosa contiene la partizione");
+    let (r, copia) = prova(fine - 512, &Silenzioso::default());
+    assert!(r.is_err() && copia == vec![7; fine - 512], "un disco troppo piccolo non viene toccato");
+    let oss = Silenzioso::default();
+    oss.ferma.store(true, Ordering::Relaxed);
+    let (r, copia) = prova(fine, &oss);
+    assert_eq!(r.err().as_deref(), Some(ANNULLATO));
+    assert!(copia[..BLOCCO].iter().all(|x| *x == 0), "una copia interrotta non sembra un disco valido");
+}

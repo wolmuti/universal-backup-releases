@@ -89,12 +89,26 @@ Su **Mac** il sistema si reinstalla da macOS Recovery: tieni premuto il tasto di
 4. **Per salvare tutto il computer**: nuovo backup, «Intero computer».
 5. **Per ripristinarlo**: Ripristino, Apri da disco, scegli la data, spunta il disco o la partizione da ripristinare e premi **Cancella e scrivi qui** accanto alla destinazione. Con più dischi ripeti per ognuno. La destinazione deve essere grande almeno quanto l'originale.
 > Scrivere un'immagine su un disco ne cancella tutto il contenuto. Controlla bene quale disco scegli.
-## 6. Notifiche email
+## 6. Clonare un disco
+Con **Clona disco** copi un disco intero su un altro, anche tra due dischi USB, senza passare da un backup. Serve ad avere un disco di riserva pronto da avviare, o a passare a un disco nuovo. Su Mac non è disponibile.
+![Clonazione di un disco](clona 1000x1310 fermo=1&clona=1)
+1. Collega il disco su cui creare la copia. Su Windows apri il programma come amministratore: puoi clonare anche il disco di Windows mentre lo usi. Per il disco del sistema di un PC Linux avvia il computer dalla ISO.
+2. Scegli il disco da copiare e quello su cui creare la copia. Il secondo può essere più piccolo, se le partizioni ci stanno; se è più grande lo spazio in più resta libero e lo assegni poi con Gestione disco.
+3. Indica come userai la copia: collegata a una porta USB, oppure montata dentro il computer al posto del disco attuale.
+4. Premi **Cancella e clona**. Al termine la copia viene riletta e confrontata con l'originale.
+> Il contenuto del disco su cui crei la copia viene cancellato. Controlla nome e dimensione prima di confermare.
+### Avviare la copia
+Accendi il computer premendo il tasto del menu di avvio (spesso F12, F11, F9 o Esc) e scegli il disco USB. Il primo avvio può essere più lento. Meglio un SSD esterno: da una chiavetta il sistema è molto lento.
+- **Windows**: la copia riceve identificativi propri, quindi l'originale può restare collegato.
+- **Linux, dischi cifrati o formati che il programma non conosce**: gli identificativi restano uguali. Scollega l'originale prima di avviare la copia.
+- **BitLocker**: clona dal programma aperto in Windows; la copia non sarà cifrata, puoi riattivare BitLocker dopo. Clonando dalla ISO il disco resta cifrato e può non partire da USB.
+Windows e alcuni programmi possono chiedere di nuovo l'attivazione, soprattutto su un altro computer.
+## 7. Notifiche email
 ![Impostazioni del server di posta](notifiche 1000x620)
 Scrivi i dati del server SMTP della tua casella e premi **Invia email di prova**: li salva e invia un messaggio. I valori più comuni sono porta 587 con STARTTLS oppure 465 con SSL/TLS. Con Gmail e Outlook serve una «password per le app», creata nelle impostazioni di sicurezza dell'account.
 Per ogni backup scegli se ricevere sempre l'email, solo in caso di problemi o mai.
-## 7. Aggiornamenti
+## 8. Aggiornamenti
 Il programma controlla se c'è una nuova versione e te lo segnala in alto. Premi **Aggiorna ora**: scarica il pacchetto, ne controlla la firma, lo installa e si riavvia. Con i pacchetti .deb e .rpm si apre la pagina di download. Puoi controllare anche da Impostazioni.
-## 8. Privacy e assistenza
+## 9. Privacy e assistenza
 I tuoi file non vengono mai inviati a wolmuti. A ogni installazione o aggiornamento parte un messaggio anonimo (versione, sistema, lingua, paese impostato), che puoi disattivare in Impostazioni.
 Per problemi, opinioni o idee usa **Assistenza e feedback** nel programma, oppure scrivi a support@wolmuti.com. Sito: wolmuti.com.

@@ -36,6 +36,7 @@ Parte con BIOS, UEFI e Secure Boot (shim e GRUB firmati da Canonical).
 - `--ciclo` resta attivo ed esegue i backup pianificati: su Linux lo avvia systemd (utente, con «linger»), su macOS launchd, su Windows il servizio `UniversalBackup` (`--servizio`), uno per ogni cartella dati registrata.
 - Su Windows il servizio gira come SYSTEM: esegue solo i backup la cui impronta (cosa, dove, comandi) è stata autorizzata da un amministratore in `HKLM\SOFTWARE\wolmuti\Universal Backup\Servizio`. Gli altri li esegue il programma aperto, con i permessi dell'utente.
 - `servizio.lock` e `finestra.lock` nella cartella dati dicono chi è attivo; `richiesta.json` chiede al servizio un backup immediato; `mostra` riapre la finestra già aperta.
+- `prove/clone.sh` (da root) clona dischi con registri di Windows veri e controlla che cosa cambia nella copia.
 - `prove/immagini.sh` (da root) prova la lettura dei file con dischi veri di ogni formato.
 
 ## Versione portatile
@@ -44,7 +45,11 @@ Parte con BIOS, UEFI e Secure Boot (shim e GRUB firmati da Canonical).
 ## Pubblicazione su wolmuti.com
 Nella configurazione del modulo «Software wolmuti» va aggiunta la voce `universal-backup` (versione, pagina, file) e, per l'aggiornamento interno, `aggiornamento` con file e firma (`.sig`) per `windows-x86_64`, `windows-portable-x86_64` (il solo `.exe` portatile), `linux-x86_64` (AppImage), `darwin-x86_64` e `darwin-aarch64`. Finché la voce manca il programma non trova aggiornamenti; feedback e statistiche funzionano già.
 
+## Clonazione dei dischi
+Il motore (`motore/src/clone.rs`) copia fino all'ultima partizione, sposta la seconda tabella GPT in fondo al nuovo disco e rilegge tutto. `motore/src/contenuto/avvio.rs` poi lo prepara scrivendo pochi byte sul posto, senza montarlo: identificativi nuovi nella tabella, nel BCD e in `MountedDevices`; `BootDriverFlags` 0x14 per l'avvio di Windows da USB; `BOOTX64.EFI` se manca; sospensione azzerata; stesse correzioni nei registri delle transazioni (`SYSTEM.LOG1/2`). Con Linux, BitLocker o formati sconosciuti gli identificativi non cambiano.
+
 ## Limiti della beta
+- Clonazione: l'avvio di una copia di Windows va provato su un PC reale. Non si allargano le partizioni; non si copia tra dischi con settori di dimensione diversa (512 e 4096).
 - macOS: file e cartelle, non i dischi interi; l'app è firmata solo «ad hoc», quindi al primo avvio va autorizzata. Non si salvano gli attributi estesi (tag del Finder).
 - Le funzioni di Windows che richiedono l'amministratore (copia shadow, intero computer, dischi e partizioni, immagine del sistema) vanno provate su un PC reale.
 - Il blocco dei backup immutabili si può togliere con i diritti di amministratore: protegge da errori e virus comuni, non da chi controlla il computer.

@@ -239,7 +239,7 @@ fn ripristina(aperti: tauri::State<Aperti>, percorso: String, punto: String, sel
 #[tauri::command(async)]
 fn scrivi_immagine(aperti: tauri::State<Aperti>, percorso: String, punto: String, elemento: String, disco: String) -> Esito<()> {
     let a = aperti.archivio(&percorso)?;
-    let d = sistema::dischi(Some(&a.cartella))?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("Disco non trovato", "Disk not found"))?;
+    let d = sistema::dischi(&[&a.cartella])?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("Disco non trovato", "Disk not found"))?;
     d.libero()?;
     let id = punto.clone();
     operazioni::avvia_altro(a, "ripristino", &id, move |a, o| {
@@ -282,7 +282,18 @@ fn crea_kit(id: String, cartella: String) -> Esito<String> {
 }
 #[tauri::command(async)]
 fn dischi(destinazione: String) -> Esito<Vec<sistema::Disco>> {
-    sistema::dischi((!destinazione.trim().is_empty()).then(|| Path::new(destinazione.trim())))
+    let d = destinazione.trim();
+    if !d.is_empty() {
+        return sistema::dischi(&[Path::new(d)]);
+    }
+    // Senza una destinazione si segnalano i dischi di tutti i backup.
+    let lavori = dati::config()?.lavori;
+    sistema::dischi(&lavori.iter().map(|l| Path::new(&l.destinazione)).collect::<Vec<_>>())
+}
+#[tauri::command(async)]
+fn clona(da: sistema::Visto, a: sistema::Visto, usb: bool, verifica: bool) -> Esito<()> {
+    let (da, a) = sistema::dischi_da_clonare(&da, &a)?;
+    operazioni::avvia_clone(da, a, usb, verifica)
 }
 #[tauri::command(async)]
 fn riapri_amministratore(app: tauri::AppHandle) -> Esito<()> {
@@ -334,7 +345,7 @@ fn finestra(nascosto: bool) {
         })
         .invoke_handler(tauri::generate_handler![
             stato, lingua, accetta_condizioni, imposta_statistiche, imposta_servizio, imposta_avvio, imposta_chiusura, esci, percorso_rete, lavori, salva_lavoro, elimina_lavoro, avvia_backup, annulla, progresso,
-            cronologia, apri_archivio, elenca, cerca, ripristina, scrivi_immagine, verifica, smtp_leggi, smtp_salva, smtp_prova, crea_kit, dischi, riapri_amministratore, immagine_windows,
+            cronologia, apri_archivio, elenca, cerca, ripristina, scrivi_immagine, verifica, smtp_leggi, smtp_salva, smtp_prova, crea_kit, dischi, clona, riapri_amministratore, immagine_windows,
             feedback_invia, feedback_testo, salva_testo, registro_leggi, cerca_aggiornamento, installa_aggiornamento
         ])
         .build(tauri::generate_context!());

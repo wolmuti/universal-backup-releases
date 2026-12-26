@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import { api, type Esecuzione } from "../lib/api";
 import { ErrorBox, EsitoBadge, TipoBadge, dataOra, dim, durata, num, useLoad } from "../components/ui";
 
-const nomeOp = (o: Esecuzione["operazione"]) => ({ backup: "Backup", ripristino: t("Ripristino", "Restore"), verifica: t("Verifica", "Check") })[o];
+const nomeOp = (o: Esecuzione["operazione"]) => ({ backup: "Backup", ripristino: t("Ripristino", "Restore"), verifica: t("Verifica", "Check"), clonazione: t("Clonazione", "Clone") })[o];
 
 export default function Cronologia() {
   const [righe, , error] = useLoad(api.cronologia, []);

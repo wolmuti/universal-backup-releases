@@ -22,7 +22,7 @@ export function InCorso({ onFine }: { onFine?: () => void }) {
   const pc = p.byte_totali ? Math.min(100, Math.round((p.byte / p.byte_totali) * 100)) : 0;
   const fasi: Record<string, string> = {
     analisi: t("Cerco i file cambiati", "Looking for changed files"), copia: t("Copio i dati", "Copying data"),
-    verifica: t("Verifico le copie", "Verifying copies"), ripristino: t("Ripristino i dati", "Restoring data"), pulizia: t("Elimino i backup scaduti", "Removing expired backups"),
+    verifica: t("Verifico le copie", "Verifying copies"), ripristino: t("Ripristino i dati", "Restoring data"), avvio: t("Preparo l'avvio", "Preparing the startup"), pulizia: t("Elimino i backup scaduti", "Removing expired backups"),
   };
   return (
     <div className="panel running">

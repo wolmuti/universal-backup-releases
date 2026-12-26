@@ -55,6 +55,12 @@ if (new URLSearchParams(location.search).has("dentro")) {
   setTimeout(() => document.querySelectorAll<HTMLElement>("td input").forEach((x, i) => i && x.click()), 3000);
 }
 
+// "?clona=1" sceglie da solo i due dischi.
+if (new URLSearchParams(location.search).has("clona")) {
+  setTimeout(() => document.querySelector<HTMLElement>("input[name=da]")?.click(), 700);
+  setTimeout(() => document.querySelectorAll<HTMLElement>("input[name=a]")[1]?.click(), 1200);
+}
+
 /** Contenuto di un disco salvato, per le schermate del manuale. */
 function dentro(dove: string): Voce[] {
   const v = (nome: string, cartella: boolean, byte: number): Voce => ({ percorso: `${dove}${dove.includes(DENTRO) ? "/" : DENTRO}${nome}`, nome, cartella, byte, modificato: giorno(3, 10, 24), immagine: "" });
@@ -68,7 +74,7 @@ export function demo(cmd: string, a: Record<string, unknown>): unknown {
   const q = new URLSearchParams(location.search);
   switch (cmd) {
     case "stato":
-      return { versione: "0.1.0-beta.3", os: q.has("mac") ? "macos" : "windows", accesso_disco: !q.has("mac"), portatile: false, amministratore: true, condizioni_accettate: !q.has("condizioni"), statistiche_uso: false, statistiche_installazione: true, cartella_dati: "C:\\ProgramData\\Universal Backup", registro: "C:\\ProgramData\\Universal Backup\\universal-backup.log", computer: PC, servizio: "attivo", solo_con_accesso: [], avvio_automatico: true, chiudi_esce: false };
+      return { versione: "0.1.0-beta.4", os: q.has("mac") ? "macos" : "windows", accesso_disco: !q.has("mac"), portatile: false, amministratore: true, condizioni_accettate: !q.has("condizioni"), statistiche_uso: false, statistiche_installazione: true, cartella_dati: "C:\\ProgramData\\Universal Backup", registro: "C:\\ProgramData\\Universal Backup\\universal-backup.log", computer: PC, servizio: "attivo", solo_con_accesso: [], avvio_automatico: true, chiudi_esce: false };
     case "lavori": return lavori;
     case "cronologia": return [1, 2, 3, 4, 5, 6, 7].flatMap((n) => [esec(base, n, n === 7 ? "full" : "incrementale", n === 4 ? "errore" : "ok", n === 7 ? 61 * GB : n * 0.2 * GB, n === 4 ? [t("Destinazione E:\\Backup non raggiungibile", "Destination E:\\Backup not reachable")] : [])]).concat(lavori.slice(1).map((l) => l.ultimo!));
     case "progresso":

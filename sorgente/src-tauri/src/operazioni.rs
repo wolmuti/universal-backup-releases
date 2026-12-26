@@ -360,10 +360,19 @@ pub fn avvia_backup(id: &str, tipo: Option<Tipo>) -> Esito<()> {
 pub fn avvia_altro(a: Archivio, operazione: &'static str, punto: &str, f: impl FnOnce(&Archivio, &dyn Osservatore) -> Esito<ripristino::Conteggio> + Send + 'static) -> Esito<()> {
     a.pronto()?;
     let nome = a.intestazione.nome.clone();
+    avvia_conteggio(nome, operazione, punto, move |t| f(&a, t))
+}
+
+pub fn avvia_clone(da: sistema::Disco, a: sistema::Disco, usb: bool, verifica: bool) -> Esito<()> {
+    avvia_conteggio(format!("{} → {}", da.nome, a.nome), "clonazione", "", move |t| sistema::clona(da, &a, usb, verifica, t))
+}
+
+fn avvia_conteggio(nome: String, operazione: &'static str, punto: &str, f: impl FnOnce(&dyn Osservatore) -> Esito<ripristino::Conteggio> + Send + 'static) -> Esito<()> {
     let mut e = esecuzione("", &nome, operazione);
     e.punto = punto.into();
     in_sottofondo(move |t| {
-        let r = f(&a, &t).map(|c| {
+        log("INFO", &format!("inizio {} «{}»", e.operazione, e.nome));
+        let r = f(&t).map(|c| {
             (e.file, e.file_copiati, e.byte, e.byte_scritti) = (c.file, c.file, c.byte, if e.operazione == "verifica" { 0 } else { c.byte });
             c.avvisi
         });

@@ -1,7 +1,7 @@
 //! Ciò che cambia da un sistema operativo all'altro: pianificatore, copie shadow, dischi, permessi.
 use motore::immagine::{Immagine, Tratto};
 use motore::modelli::{DiscoScelto, Lavoro};
-use motore::{Esito, lingua::tr};
+use motore::{Esito, Osservatore, lingua::tr, ripristino};
 use serde::Serialize;
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
@@ -428,6 +428,8 @@ pub struct Disco {
     /// Contiene la cartella dei backup.
     pub archivio: bool,
     pub esterno: bool,
+    /// Byte di un settore, come lo vede il sistema.
+    pub settore: u32,
     pub partizioni: Vec<Disco>,
     /// Punti di montaggio; su Windows le lettere ("C:\").
     #[serde(skip)]
@@ -477,12 +479,13 @@ fn leggi_lsblk(json: &str) -> Vec<Disco> {
     };
     let breve = |p: &str| p.trim_start_matches("/dev/").to_string();
     let v: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
-    elenco(&v["blockdevices"]).filter(|d| d["type"] == "disk" && d["size"].as_u64().unwrap_or(0) > 0 && !testo(&d["path"]).starts_with("/dev/zram"))
+    elenco(&v["blockdevices"]).filter(|d| d["type"] == "disk" && d["size"].as_u64().unwrap_or(0) > 0 && !["/dev/zram", "/dev/fd"].iter().any(|x| testo(&d["path"]).starts_with(x)))
         .map(|v| {
             let mut d = leggi(v);
             d.id = id_disco(&testo(&v["serial"]), &testo(&v["ptuuid"]), &d.percorso, d.byte);
             d.nome = unisci(&[&breve(&d.percorso), &testo(&v["model"]), &testo(&v["label"])]);
             d.esterno = v["tran"] == "usb" || v["rm"] == true;
+            d.settore = v["log-sec"].as_u64().unwrap_or(512) as u32;
             d.partizioni = elenco(&v["children"]).filter(|p| p["type"] == "part").map(|v| {
                 let mut p = leggi(v);
                 let uuid = [testo(&v["partuuid"]), testo(&v["uuid"])].into_iter().find(|u| !u.is_empty());
@@ -502,7 +505,7 @@ $v=@{}; Get-Volume | Where-Object DriveLetter | ForEach-Object { $v[[string]$_.D
 $d=@(Get-Disk | Where-Object { $_.Size -gt 0 -and -not $_.IsOffline } | Sort-Object Number | ForEach-Object { $n=$_.Number; \
 $p=@(Get-Partition -DiskNumber $n -ErrorAction SilentlyContinue | ForEach-Object { $l=([string]$_.DriveLetter).Trim([char]0); $w=if($l){$v[$l]}; \
 @{numero=$_.PartitionNumber; lettera=$l; etichetta=[string]$w.FileSystemLabel; fs=[string]$w.FileSystem; inizio=$_.Offset; byte=$_.Size; tipo=[string]$_.Type; guid=[string]$_.Guid; sistema=[bool]($_.IsBoot -or $_.IsSystem)} }); \
-@{numero=$n; nome=[string]$_.FriendlyName; serie=[string]$_.SerialNumber; tabella=[string]$_.Guid+[string]$_.Signature; byte=$_.Size; sistema=[bool]($_.IsBoot -or $_.IsSystem); bus=[string]$_.BusType; parti=$p} }); \
+@{numero=$n; nome=[string]$_.FriendlyName; serie=[string]$_.SerialNumber; tabella=[string]$_.Guid+[string]$_.Signature; byte=$_.Size; settore=$_.LogicalSectorSize; sistema=[bool]($_.IsBoot -or $_.IsSystem); bus=[string]$_.BusType; parti=$p} }); \
 ConvertTo-Json -InputObject $d -Depth 4 -Compress";
 
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -539,7 +542,7 @@ fn leggi_dischi_windows(json: &str) -> Vec<Disco> {
         }).collect();
         Disco {
             id, byte, percorso, nome: unisci(&[&tr(&format!("Disco {n}"), &format!("Disk {n}")), &testo(&d["nome"])]),
-            sistema: d["sistema"] == true || partizioni.iter().any(|p| p.sistema), esterno: d["bus"] == "USB",
+            sistema: d["sistema"] == true || partizioni.iter().any(|p| p.sistema), esterno: d["bus"] == "USB", settore: d["settore"].as_u64().unwrap_or(512) as u32,
             montaggi: partizioni.iter().flat_map(|p| p.montaggi.clone()).collect(), partizioni, ..Default::default()
         }
     }).collect()
@@ -553,29 +556,27 @@ fn dispositivo(cartella: &Path) -> String {
     esegui(comando("findmnt").args(["-n", "-o", "SOURCE", "-T"]).arg(c)).map(|s| s.lines().last().unwrap_or("").split('[').next().unwrap_or("").to_string()).unwrap_or_default()
 }
 
-/// Dischi collegati; `cartella` è quella dei backup, per segnalare il disco che la contiene.
-pub fn dischi(cartella: Option<&Path>) -> Esito<Vec<Disco>> {
+/// Dischi collegati; `cartelle` sono quelle dei backup, per segnalare i dischi che le contengono.
+pub fn dischi(cartelle: &[&Path]) -> Esito<Vec<Disco>> {
     #[cfg(target_os = "linux")]
     {
         // Senza NAME lsblk non annida le partizioni sotto il disco.
-        let j = esegui(comando("lsblk").args(["-J", "-b", "-o", "NAME,PATH,MODEL,SERIAL,SIZE,TYPE,TRAN,RM,LABEL,PARTLABEL,FSTYPE,UUID,PARTUUID,PTUUID,MOUNTPOINTS"]))?;
+        let j = esegui(comando("lsblk").args(["-J", "-b", "-o", "NAME,PATH,MODEL,SERIAL,SIZE,TYPE,TRAN,RM,LABEL,PARTLABEL,FSTYPE,UUID,PARTUUID,PTUUID,MOUNTPOINTS,LOG-SEC"]))?;
         let mut v = leggi_lsblk(&j);
-        if let Some(d) = cartella.map(dispositivo).filter(|d| !d.is_empty()) {
-            segna_archivio(&mut v, |x| x.nodi.contains(&d));
-        }
+        let nodi: Vec<String> = cartelle.iter().map(|c| dispositivo(c)).filter(|d| !d.is_empty()).collect();
+        segna_archivio(&mut v, |x| nodi.iter().any(|d| x.nodi.contains(d)));
         Ok(v)
     }
     #[cfg(windows)]
     {
         let mut v = leggi_dischi_windows(&powershell(ELENCO_DISCHI)?);
-        if let Some(c) = cartella.map(|c| c.to_string_lossy().trim_start_matches(r"\\?\").to_uppercase()) {
-            segna_archivio(&mut v, |x| x.montaggi.iter().any(|m| c.starts_with(m.trim_end_matches('\\'))));
-        }
+        let c: Vec<String> = cartelle.iter().map(|c| c.to_string_lossy().trim_start_matches(r"\\?\").to_uppercase()).collect();
+        segna_archivio(&mut v, |x| x.montaggi.iter().any(|m| c.iter().any(|c| c.starts_with(m.trim_end_matches('\\')))));
         Ok(v)
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = cartella;
+        let _ = cartelle;
         Ok(vec![])
     }
 }
@@ -629,7 +630,7 @@ fn scegli_dischi(l: &Lavoro, tutti: Vec<Disco>, iso: bool, avvisi: &mut Vec<Stri
 
 /// Controlla la scelta quando si salva e restituisce i dischi da ricordare.
 pub fn dischi_da_ricordare(l: &Lavoro, cartella: &Path) -> Esito<Vec<DiscoScelto>> {
-    let scelti = scegli_dischi(l, dischi(Some(cartella))?, nella_iso(), &mut vec![])?;
+    let scelti = scegli_dischi(l, dischi(&[cartella])?, nella_iso(), &mut vec![])?;
     if !l.dischi.is_empty() {
         return Ok(l.dischi.clone());
     }
@@ -641,10 +642,15 @@ pub fn prepara_dischi(l: &Lavoro, cartella: &Path, avvisi: &mut Vec<String>) -> 
     if cfg!(windows) && !amministratore() {
         return Err(tr("Per copiare i dischi interi apri il programma con «Esegui come amministratore»", "To copy whole disks open the program with “Run as administrator”"));
     }
-    let scelti = scegli_dischi(l, dischi(Some(cartella))?, nella_iso(), avvisi)?;
+    let scelti = scegli_dischi(l, dischi(&[cartella])?, nella_iso(), avvisi)?;
     if nella_iso() {
         scelti.iter().try_for_each(|(d, _)| d.smonta())?;
     }
+    immagini(&scelti, avvisi)
+}
+
+/// Come leggere i dischi scelti: su Windows crea le copie shadow dei loro volumi.
+fn immagini(scelti: &[(Disco, Option<Disco>)], avvisi: &mut Vec<String>) -> Esito<(Vec<Immagine>, Shadow)> {
     #[cfg(target_os = "linux")]
     // SAFETY: nessun argomento. Scrive su disco i dati ancora in memoria.
     unsafe {
@@ -670,7 +676,7 @@ impl Disco {
         self.montaggi.iter().try_for_each(|m| esegui(comando("umount").arg(m)).map(|_| ()))
     }
 
-    /// Controlla che si possa sovrascrivere. `self` viene da `dischi(Some(archivio))`.
+    /// Controlla che si possa sovrascrivere. `self` viene da `dischi(&[archivio])`.
     pub fn libero(&self) -> Esito<()> {
         if self.archivio {
             return Err(stesso_disco());
@@ -688,7 +694,7 @@ impl Disco {
         self.libero()?;
         self.smonta()?;
         // O_EXCL (0o200 su Linux): rifiuta un disco montato e impedisce di montarlo durante la scrittura.
-        let f = OpenOptions::new().write(true).custom_flags(if cfg!(target_os = "linux") { 0o200 } else { 0 }).open(&self.percorso).map_err(|e| format!("{}: {e}", self.nome))?;
+        let f = OpenOptions::new().read(true).write(true).custom_flags(if cfg!(target_os = "linux") { 0o200 } else { 0 }).open(&self.percorso).map_err(|e| format!("{}: {e}", self.nome))?;
         Ok((f, self.byte))
     }
 
@@ -727,6 +733,73 @@ impl Disco {
         if let Some(n) = self.percorso.strip_prefix(r"\\.\PhysicalDrive") {
             let _ = powershell(&format!("Update-Disk -Number {n}"));
         }
+    }
+}
+
+/// Un disco come l'ha visto l'utente nell'elenco.
+#[derive(serde::Deserialize)]
+pub struct Visto {
+    percorso: String,
+    nome: String,
+    byte: u64,
+}
+
+/// Originale e copia di una clonazione, ricontrollati un momento prima di cominciare.
+pub fn dischi_da_clonare(da: &Visto, a: &Visto) -> Esito<(Disco, Disco)> {
+    if cfg!(windows) && !amministratore() {
+        return Err(tr("Per copiare i dischi interi apri il programma con «Esegui come amministratore»", "To copy whole disks open the program with “Run as administrator”"));
+    }
+    scegli_clone(dischi(&[])?, da, a, cfg!(windows))
+}
+
+fn scegli_clone(tutti: Vec<Disco>, da: &Visto, a: &Visto, in_uso: bool) -> Esito<(Disco, Disco)> {
+    // Un percorso come /dev/sdb può passare a un altro disco: qui si cancella, quindi deve essere proprio quello scelto.
+    let trova = |v: &Visto| tutti.iter().find(|d| d.percorso == v.percorso && d.nome == v.nome && d.byte == v.byte).cloned()
+        .ok_or_else(|| tr(&format!("{}: i dischi collegati sono cambiati, scegli di nuovo", v.nome), &format!("{}: the connected disks have changed, choose again", v.nome)));
+    let (da, a) = (trova(da)?, trova(a)?);
+    if da.percorso == a.percorso {
+        return Err(tr("Scegli due dischi diversi", "Choose two different disks"));
+    }
+    a.libero()?;
+    if da.sistema && !in_uso {
+        return Err(tr("Il disco da cui è partito il computer si clona avviandolo dalla ISO di Universal Backup: mentre è in uso cambia e la copia non sarebbe affidabile", "To clone the disk this computer started from, start it from the Universal Backup ISO: while in use it changes and the copy would not be reliable"));
+    }
+    if da.settore != a.settore {
+        return Err(tr(&format!("I due dischi usano settori diversi ({} e {} byte): la copia non sarebbe leggibile", da.settore, a.settore), &format!("The two disks use different sectors ({} and {} bytes): the copy would not be readable", da.settore, a.settore)));
+    }
+    Ok((da, a))
+}
+
+/// Clona un disco su un altro, cancellandone il contenuto.
+pub fn clona(da: Disco, a: &Disco, usb: bool, verifica: bool, oss: &dyn Osservatore) -> Esito<ripristino::Conteggio> {
+    if !cfg!(windows) {
+        da.smonta()?;
+    }
+    #[cfg(target_os = "linux")]
+    // SAFETY: nessun argomento. Scrive su disco i dati ancora in memoria.
+    unsafe {
+        libc::sync()
+    };
+    let mut avvisi = vec![];
+    let (immagini, shadow) = immagini(&[(da, None)], &mut avvisi)?;
+    if let Some(e) = avvisi.pop() {
+        // Senza copia shadow Windows cambierebbe durante la copia: la copia potrebbe non partire.
+        return Err(e);
+    }
+    let (f, spazio) = a.apri_in_scrittura()?;
+    let r = motore::clone::clona(&immagini[0], f, spazio, &motore::clone::Opzioni { usb, verifica, svuota }, oss);
+    drop(shadow);
+    a.scritto();
+    r
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+fn svuota(f: &File) {
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::fd::AsRawFd;
+        // SAFETY: il descrittore è valido; BLKFLSBUF non usa argomenti.
+        unsafe { libc::ioctl(f.as_raw_fd(), 0x1261, 0) };
     }
 }
 
@@ -787,6 +860,17 @@ mod prove {
         assert_eq!(d.iter().map(|x| (x.id.as_str(), x.nome.as_str(), x.sistema, x.esterno)).collect::<Vec<_>>(), [("S1:500", "sda · SSD", true, false), ("/dev/sdb", "sdb", false, false), ("W9:800", "sdc · WD", false, true)]);
         assert_eq!(d[0].partizioni.iter().map(|x| (x.id.as_str(), x.nome.as_str(), x.sistema)).collect::<Vec<_>>(), [("u1", "sda1 · EFI", false), ("u2", "sda2", true)]);
         assert!(d[0].libero().is_err() && d[1].libero().is_ok() && d[2].libero().is_ok());
+    }
+    #[test]
+    fn scelta_per_clonare() {
+        let v = |percorso: &str, nome: &str, byte| Visto { percorso: percorso.into(), nome: nome.into(), byte };
+        let (sda, sdb, sdc) = (|| v("/dev/sda", "sda · SSD", 500), || v("/dev/sdb", "sdb", 9), || v("/dev/sdc", "sdc · WD", 800));
+        let prova = |da: Visto, a: Visto, in_uso| scegli_clone(leggi_lsblk(LSBLK), &da, &a, in_uso).is_ok();
+        assert!(prova(sdc(), sdb(), false) && prova(sdb(), sdc(), false));
+        assert!(!prova(sdc(), sda(), true), "mai sopra il disco in uso");
+        assert!(!prova(sda(), sdc(), false) && prova(sda(), sdc(), true));
+        assert!(!prova(sdc(), sdc(), false));
+        assert!(!prova(sdc(), v("/dev/sdb", "sdb · altro", 9), false) && !prova(sdc(), v("/dev/sdb", "sdb", 10), false), "disco cambiato dopo la scelta");
     }
     #[test]
     fn scelta_dei_dischi() {
